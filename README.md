@@ -62,6 +62,8 @@ Use values from the independent scale project. Set Supabase Auth Site URL to the
 
 ### Hosted project
 
+- Live app: https://scrap-scale-dashboard.vercel.app
+
 - Private source: https://github.com/Guabao08/scrap-scale-dashboard
 - Vercel project: `guabao08s-projects/scrap-scale-dashboard`, connected to that repository.
 - Production tracks `main`; `vercel.json` explicitly selects Vite, `npm ci`, `npm run build`, and `dist`.

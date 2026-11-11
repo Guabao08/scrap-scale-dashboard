@@ -26,7 +26,7 @@ Exercised the actual React app in Chromium using intercepted Supabase HTTP respo
 - Inspected full-page desktop 1440px and mobile 390px captures. The mobile document had no horizontal overflow; history scrolls within its own container.
 - UI mechanical detector returned no findings.
 
-No real account credentials or physical hardware were provided. No cloud deployment, hardware flashing or actual device upload is claimed.
+Those initial checks used no real staff credentials or hardware. The later online deployment check is recorded below.
 
 ## Thrift Tracker-model revamp
 
@@ -38,3 +38,27 @@ No real account credentials or physical hardware were provided. No cloud deploym
 - Inspected full-page 1440px desktop and 390px mobile captures. Both documents had no horizontal overflow; wide tables remain internally scrollable.
 - The user's existing local service at http://localhost:5180/ returned HTTP 200 after integration and remains running.
 - No schema or firmware changes; no new physical-device or live-cloud verification is claimed for this revamp.
+
+## Online deployment
+
+- Private repository: https://github.com/Guabao08/scrap-scale-dashboard
+- GitHub `main` triggered a separate Vercel production build; deployment `dpl_8jLgw7mvLXTWLF21wJnXESEMHYRb` reached Ready.
+- Public alias https://scrap-scale-dashboard.vercel.app loaded the actual sign-in form in Chromium with no reported page errors.
+- The 17 tests and production build passed immediately before publishing. The optional no-mistakes review could not run because the machine's Claude OAuth session had expired; no automated review pass is claimed.
+- Only the Supabase URL and publishable client key were provisioned to Vercel; local .env files were not committed.
+- Supabase Auth settings endpoint returned 200. An anonymous `weigh_ins` read returned 200 with zero rows, not the permission denial expected from the included migration's explicit grants. This does not demonstrate a data leak, but live table privileges/RLS remain unverified and must be checked before production data use.
+- No real staff sign-in, live insertion, void action or physical device upload was performed against the hosted project.
+
+Run this read-only check in the independent project's Supabase SQL Editor:
+
+```sql
+select c.relname as table_name,
+       c.relrowsecurity as rls_enabled,
+       has_table_privilege('anon', c.oid, 'SELECT') as anon_select_granted
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in ('scales', 'weigh_ins');
+```
+
+The included migration expects `rls_enabled = true` and `anon_select_granted = false` for both tables. Inspect differences rather than blindly reapplying the fresh-database migration to an existing database.
