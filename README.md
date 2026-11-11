@@ -6,14 +6,16 @@ A standalone React + TypeScript application for the supplied NodeMCU-32S / HX711
 
 - Receives the sketch's direct Supabase REST inserts into `public.weigh_ins`.
 - Staff email/password sign-in; no public read access.
-- Today / month-to-date / custom date range and scale filter.
-- Total weight, recorded weigh-in count, average and largest weight; daily weight breakdown.
-- Paginated history with event IDs, receipt timestamps and status.
-- CSV export of the entire selection, not just the visible history page.
+- This/last day, week, month and year presets, custom dates and scale scope.
+- Weight and load count, mean/median, equal-calendar-length comparisons, daily/weekly/monthly trends and accessible data tables.
+- Load-size distribution, Eastern receipt-activity heatmap, scale contribution and receipt recency, and void-weight reconciliation.
+- Searchable, status-filtered, paginated history; complete period and matching-results CSV exports.
 - Auditable void with required reason; the record stays in history but leaves KPI totals.
 - Checks Supabase every five seconds while signed in. Pagination avoids Supabase's default 1,000-row truncation.
 
 This firmware detects stability itself. It uploads completed events only, not continuous readings. The app therefore cannot determine current platform occupancy, display live weight, or tell whether a device is online. The timestamp shown is **server receipt time**, not the actual capture time; queued offline events can arrive on a later business date. A weigh-in is a load, not necessarily a donation or donor.
+
+The revamp models Thrift Tracker's amber grouped sidebar, sky controls, white cards and green intake charts. Dashboard, Reports, History and Data Guide are independently navigable on desktop and mobile. See [metric definitions and research](docs/metrics.md). The current and preceding intervals are fetched together; failed refreshes are explicitly marked rather than converted into zero values.
 
 ## Setup
 

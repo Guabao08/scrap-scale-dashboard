@@ -1,12 +1,9 @@
-# Weigh-in dashboard design
+# Scale Tracker design
 
-Operational extension of the existing Scrap Exchange scale workspace. Preserve its green identity and English labels; this is not a rebrand.
+Model: Thrift Tracker's existing operational interface, not a new brand. Shared organizational logo in public/scrap-logo.webp, amber #fbbf24 grouped sidebar, sky #0ea5e9 active navigation, sky #0284c7 scope controls, green #16a34a weight charts. Canvas #f9fafb, white rounded12 cards, restrained shadows, gray typography, system sans and tabular numbers.
 
-- Text `#17251b`, page `#f4f7f3`, primary `#166534`, secondary text `#52634f`, border `#d5dfd4`.
-- System sans-serif; tabular numerals for weights and receipt times.
-- Content max-width 1200px with 28px desktop / 18px mobile gutters. Four desktop metrics become two columns on mobile.
-- Follow the reporting task: explain event-only data, select business dates/scale, review metrics and daily weights, then inspect or export history.
-- No live platform weight, occupancy or online indicators: the supplied firmware transmits only completed events.
-- Daily weights use accessible tabular labels with proportional bars. History scrolls inside its own container on narrow screens and shows 50 events per page; CSV includes all selected events.
-- Voiding is an inline reason form, not deletion. Keep historical event IDs and audit reasons visible.
-- Keyboard focus, loading, empty data, invalid date ranges, stale snapshots after refresh failure and error recovery are explicit.
+Desktop:224px collapsible sidebar,24–28px content gutters, four KPI cards, responsive charts and scrollable numeric tables. Mobile:amber brand header, four fixed bottom destinations, two-column KPI grid, stacked controls and reserved bottom padding. Visible keyboard focus and reduced-motion support.
+
+Dashboard:shared scope/date filters, explicit receipt boundary, refresh/export toolbar, exact comparison dates, weight/count/mean/median, volume trend and supporting table, scale summary with history drilldown. Reports:distribution plus data table, numeric receipt heatmap, reconciliation/audit. History:search/status filters,50/page, matching-results export, reason-required void form. Guide:data provenance flow, definitions, limitations and primary-source research links.
+
+Each chart has an HTML representation; no hover-only numbers or color-only status. Counts and pounds never share a mixed axis. Error snapshots are labeled stale; no failed fetch becomes zero. All-zero/void-only cohorts retain honest empty states. Latest receipt is not online status; recorded days are not operating days. No new visual imagery, decorative graphs, unsupported targets or environmental claims.

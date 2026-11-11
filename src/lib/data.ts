@@ -25,15 +25,6 @@ export interface WeighInFilters {
   scaleId: string
 }
 
-export interface WeighInSummary {
-  total: number
-  count: number
-  average: number
-  largest: number
-  voidedCount: number
-  days: Array<{ date: string; weight: number; count: number }>
-}
-
 const PAGE_SIZE = 500
 const MAX_WEIGHT_LB = 10_000
 const SCALE_COLUMNS = 'scale_id,name,enabled'
@@ -158,35 +149,6 @@ export async function fetchWeighIns(client: SupabaseClient, filters: WeighInFilt
     }
     rows.push(...page)
     cursor = next
-  }
-}
-
-/** All amounts are pounds; voided events contribute only to voidedCount. */
-export function summarizeWeighIns(rows: readonly WeighIn[]): WeighInSummary {
-  let total = 0
-  let count = 0
-  let largest = 0
-  let voidedCount = 0
-  const days = new Map<string, { date: string; weight: number; count: number }>()
-  for (const row of rows) {
-    if (row.status === 'voided') {
-      voidedCount++
-      continue
-    }
-    total += row.weight_lb
-    count++
-    largest = Math.max(largest, row.weight_lb)
-    const day = days.get(row.business_date)
-    if (day) {
-      day.weight += row.weight_lb
-      day.count++
-    } else {
-      days.set(row.business_date, { date: row.business_date, weight: row.weight_lb, count: 1 })
-    }
-  }
-  return {
-    total, count, average: count === 0 ? 0 : total / count, largest, voidedCount,
-    days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)),
   }
 }
 

@@ -3,7 +3,7 @@
 ## Build and pure behavior
 
 - `npm run build`: TypeScript and Vite production build passed.
-- `npm test`: all seven KPI/CSV regression tests passed.
+- `npm test`: all 17 current analytics/CSV regression tests passed. Superseded summary code/tests were removed during the dashboard revamp.
 
 ## Actual SQL execution
 
@@ -27,3 +27,14 @@ Exercised the actual React app in Chromium using intercepted Supabase HTTP respo
 - UI mechanical detector returned no findings.
 
 No real account credentials or physical hardware were provided. No cloud deployment, hardware flashing or actual device upload is claimed.
+
+## Thrift Tracker-model revamp
+
+- Final production build passed; chart/report and history/guide components are lazy-loaded.
+- Actual Chromium sign-in and reporting were exercised with isolated synthetic Supabase HTTP responses on port 5182, without reading local secrets or changing the real database.
+- Fixture: 65 events, one void; displayed 669 lb, 64 recorded loads, mean 10.45 lb and median 10 lb. A zero previous baseline displayed no fabricated percentage.
+- Reports rendered all 168 numbered Eastern receipt-hour cells and a weight-bin data table.
+- History moved to page 2; searching the calibration reason reduced results to one record and reset pagination.
+- Inspected full-page 1440px desktop and 390px mobile captures. Both documents had no horizontal overflow; wide tables remain internally scrollable.
+- The user's existing local service at http://localhost:5180/ returned HTTP 200 after integration and remains running.
+- No schema or firmware changes; no new physical-device or live-cloud verification is claimed for this revamp.
