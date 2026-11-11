@@ -60,6 +60,14 @@ Create a new GitHub repository and connect **this directory** as its own Vercel 
 
 Use values from the independent scale project. Set Supabase Auth Site URL to the deployed app's HTTPS URL. No Vercel API functions or service-role environment variables are needed. SQL migrations remain manual. A local Git repository has been initialized; GitHub publishing requires working local GitHub authentication.
 
+### Hosted project
+
+- Private source: https://github.com/Guabao08/scrap-scale-dashboard
+- Vercel project: `guabao08s-projects/scrap-scale-dashboard`, connected to that repository.
+- Production tracks `main`; `vercel.json` explicitly selects Vite, `npm ci`, `npm run build`, and `dist`.
+- Production/preview use the same public Supabase client configuration as the local app. No service-role keys are deployed.
+- Staff still sign in through Supabase. Provision accounts in the separate scale project; set its Auth Site URL to the production domain for auth emails/recovery.
+
 ## Security boundary
 
 The publishable key is public configuration, **not device authentication**. Anonymous clients can append validated weights for enabled registered scale IDs. They cannot read events, modify weights, choose server metadata, void events or delete data. Staff sign-in permits read and audited void operations.
