@@ -762,7 +762,7 @@ summary {
     position: fixed;
     inset: auto 0 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     background: white;
     border-top: 1px solid #e5e7eb;
     padding: 6px 4px max(8px, env(safe-area-inset-bottom));

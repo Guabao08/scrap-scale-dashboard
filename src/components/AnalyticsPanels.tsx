@@ -20,7 +20,6 @@ interface AnalyticsPanelsProps {
   previousPeriod: Period;
   groupBy: GroupBy;
   onGroupBy: (groupBy: GroupBy) => void;
-  view: "dashboard" | "reports";
   onHistory: () => void;
   onScale: (id: string) => void;
   includesToday: boolean;
@@ -745,8 +744,7 @@ function AuditReconciliation({
 }
 
 export default function AnalyticsPanels(props: AnalyticsPanelsProps) {
-  const { analysis, previous, period, previousPeriod, view, includesToday } =
-    props;
+  const { analysis, previous, period, previousPeriod, includesToday } = props;
   return (
     <>
       <div className="section-heading">
@@ -764,8 +762,6 @@ export default function AnalyticsPanels(props: AnalyticsPanelsProps) {
           </p>
         )}
       </div>
-      {view === "dashboard" ? (
-        <>
           <p className="panel-subtitle">
             Compared with {dateRange(previousPeriod.from, previousPeriod.to)} (
             {countFormat.format(previousPeriod.days)} calendar{" "}
@@ -784,18 +780,9 @@ export default function AnalyticsPanels(props: AnalyticsPanelsProps) {
             period={period}
             onScale={props.onScale}
           />
-        </>
-      ) : (
-        <>
           <Distribution analysis={analysis} period={period} />
           <ReceiptActivity analysis={analysis} period={period} />
-          <AuditReconciliation
-            analysis={analysis}
-            period={period}
-            onHistory={props.onHistory}
-          />
-        </>
-      )}
+          <AuditReconciliation analysis={analysis} period={period} onHistory={props.onHistory} />
     </>
   );
 }

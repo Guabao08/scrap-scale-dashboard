@@ -18,28 +18,39 @@ export default function HistoryView({
 }) {
   const [query, setQuery] = useState(""),
     [status, setStatus] = useState("all"),
+    [sort, setSort] = useState("received-desc"),
+    [minWeight, setMinWeight] = useState(""),
+    [maxWeight, setMaxWeight] = useState(""),
     [page, setPage] = useState(0),
     [voidId, setVoidId] = useState(""),
     [reason, setReason] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const filtered = useMemo(
-    () =>
-      rows.filter(
-        (row) =>
-          (status === "all" || row.status === status) &&
-          [
-            row.event_id,
-            row.scale_id,
-            row.void_reason ?? "",
-            scales.find((s) => s.scale_id === row.scale_id)?.name ?? "",
-          ].some((value) => value.toLowerCase().includes(query.toLowerCase())),
-      ),
-    [rows, scales, status, query],
+  const scaleNames = useMemo(
+    () => new Map(scales.map((scale) => [scale.scale_id, scale.name])),
+    [scales],
   );
+  const filtered = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    const matching = rows.filter((row) =>
+      (status === "all" || row.status === status) &&
+      (minWeight === "" || row.weight_lb >= Number(minWeight)) &&
+      (maxWeight === "" || row.weight_lb <= Number(maxWeight)) &&
+      [row.event_id, row.scale_id, row.void_reason ?? "", scaleNames.get(row.scale_id) ?? ""]
+        .some((value) => value.toLowerCase().includes(search)),
+    );
+    return matching.sort((a, b) => {
+      let difference = 0;
+      if (sort.startsWith("weight")) difference = a.weight_lb - b.weight_lb;
+      else if (sort.startsWith("scale")) difference = (scaleNames.get(a.scale_id) ?? a.scale_id).localeCompare(scaleNames.get(b.scale_id) ?? b.scale_id);
+      else if (sort.startsWith("status")) difference = a.status.localeCompare(b.status);
+      else difference = Date.parse(a.received_at) - Date.parse(b.received_at);
+      return (sort.endsWith("desc") ? -difference : difference) || a.event_id.localeCompare(b.event_id);
+    });
+  }, [rows, scaleNames, status, query, sort, minWeight, maxWeight]);
   useEffect(() => {
     setPage(0);
-  }, [query, status]);
+  }, [query, status, sort, minWeight, maxWeight]);
   const pages = Math.max(1, Math.ceil(filtered.length / 50));
   useEffect(() => {
     setPage((value) => Math.min(value, pages - 1));
@@ -48,7 +59,7 @@ export default function HistoryView({
     <section className="panel">
       <div className="panel-header">
         <div>
-          <h2>Weigh-in ledger</h2>
+          <h2>All measurements in selected period</h2>
           <p className="panel-subtitle">
             All statuses retain their original weight and receipt date. Voided
             records are excluded from operational totals.
@@ -73,6 +84,30 @@ export default function HistoryView({
             <option value="voided">Voided</option>
           </select>
         </label>
+        <label>
+          Minimum weight (lb)
+          <input type="number" min="0" step="any" value={minWeight} onChange={(e) => setMinWeight(e.target.value)} placeholder="No minimum" />
+        </label>
+        <label>
+          Maximum weight (lb)
+          <input type="number" min="0" step="any" value={maxWeight} onChange={(e) => setMaxWeight(e.target.value)} placeholder="No maximum" />
+        </label>
+        <label>
+          Sort by
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="received-desc">Newest received</option>
+            <option value="received-asc">Oldest received</option>
+            <option value="weight-desc">Heaviest first</option>
+            <option value="weight-asc">Lightest first</option>
+            <option value="scale-asc">Scale A–Z</option>
+            <option value="scale-desc">Scale Z–A</option>
+            <option value="status-asc">Status A–Z</option>
+            <option value="status-desc">Status Z–A</option>
+          </select>
+        </label>
+        <button className="button-secondary" onClick={() => { setQuery(""); setStatus("all"); setMinWeight(""); setMaxWeight(""); setSort("received-desc"); }}>
+          Reset table filters
+        </button>
         <button
           className="button-secondary"
           disabled={!filtered.length}
@@ -104,8 +139,7 @@ export default function HistoryView({
                   <small>Business date: {row.business_date}</small>
                 </td>
                 <td>
-                  {scales.find((s) => s.scale_id === row.scale_id)?.name ??
-                    row.scale_id}
+                  {scaleNames.get(row.scale_id) ?? row.scale_id}
                   <small>{row.scale_id}</small>
                   <code>{row.event_id}</code>
                 </td>

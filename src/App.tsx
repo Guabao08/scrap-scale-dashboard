@@ -1,13 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createClient, type Session } from "@supabase/supabase-js";
 import {
-  BarChart3,
-  BookOpen,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   Download,
-  History,
+  Table2,
   LayoutDashboard,
   LogOut,
   RefreshCw,
@@ -55,15 +53,8 @@ const fullDate = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
 });
 const navigation = [
-  {
-    id: "dashboard",
-    label: "Dashboard",
-    icon: LayoutDashboard,
-    group: "Insights",
-  },
-  { id: "reports", label: "Reports", icon: BarChart3, group: "Insights" },
-  { id: "history", label: "Weigh-in History", icon: History, group: "Records" },
-  { id: "guide", label: "Data Guide", icon: BookOpen, group: "Help" },
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "measurements", label: "Measurements", icon: Table2 },
 ] as const;
 type View = (typeof navigation)[number]["id"];
 const presets: Array<{ value: Preset; label: string }> = [
@@ -97,6 +88,7 @@ export default function App() {
   const [revision, setRevision] = useState(0);
   const [groupBy, setGroupBy] = useState<GroupBy>("day");
   const [collapsed, setCollapsed] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [view, setView] = useState<View>(() => {
     const hash = window.location.hash.slice(1);
     return navigation.find((item) => item.id === hash)?.id ?? "dashboard";
@@ -296,7 +288,7 @@ export default function App() {
 
   function selectScale(id: string) {
     setScaleId(id);
-    window.location.hash = "history";
+    window.location.hash = "measurements";
   }
 
   if (!db)
@@ -398,12 +390,8 @@ export default function App() {
           </button>
         </div>
         <nav>
-          {["Insights", "Records", "Help"].map((group) => (
-            <div className="nav-group" key={group}>
-              <h2>{group}</h2>
-              {navigation
-                .filter((item) => item.group === group)
-                .map((item) => (
+          <div className="nav-group">
+              {navigation.map((item) => (
                   <a
                     className={view === item.id ? "active" : ""}
                     href={`#${item.id}`}
@@ -415,8 +403,7 @@ export default function App() {
                     <span>{item.label}</span>
                   </a>
                 ))}
-            </div>
-          ))}
+          </div>
         </nav>
         <div className="sidebar-foot">
           <Scale size={18} />
@@ -468,7 +455,6 @@ export default function App() {
             {authError}
           </p>
         )}
-        {view !== "guide" && (
           <>
             <section className="global-filters" aria-label="Reporting filters">
               <div className="scope-pills" aria-label="Scale scope">
@@ -554,7 +540,7 @@ export default function App() {
                 <strong>Recorded weigh-ins only.</strong> Loads are not donors;
                 receipt times are not capture times.
               </span>
-              <a href="#guide">How to read this data</a>
+              <button className="button-link" onClick={() => setShowGuide((value) => !value)} aria-expanded={showGuide} aria-controls="data-guide">How to read this data</button>
             </div>
             {!validRange && (
               <p className="error-notice" role="alert">
@@ -605,7 +591,6 @@ export default function App() {
               </div>
             </div>
           </>
-        )}
         <Suspense
           fallback={
             <div className="panel loading-panel" role="status">
@@ -613,15 +598,14 @@ export default function App() {
             </div>
           }
         >
-          {view === "guide" ? (
-            <DataGuide />
-          ) : !ready ? (
+          {showGuide && <div id="data-guide"><DataGuide /></div>}
+          {!ready ? (
             <div className="panel loading-panel" role="status">
               {validRange
                 ? "Loading selected period and comparison…"
                 : "Choose dates to view your report."}
             </div>
-          ) : view === "history" ? (
+          ) : view === "measurements" ? (
             <HistoryView
               rows={rows}
               scales={scales}
@@ -636,9 +620,8 @@ export default function App() {
               previousPeriod={comparisonPeriod}
               groupBy={groupBy}
               onGroupBy={setGroupBy}
-              view={view}
               onHistory={() => {
-                window.location.hash = "history";
+                window.location.hash = "measurements";
               }}
               onScale={selectScale}
               includesToday={to >= today}
@@ -661,7 +644,7 @@ export default function App() {
             className={view === item.id ? "active" : ""}
           >
             <item.icon size={20} />
-            <span>{item.id === "history" ? "History" : item.label}</span>
+            <span>{item.label}</span>
           </a>
         ))}
       </nav>
